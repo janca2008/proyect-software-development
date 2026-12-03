@@ -1,44 +1,11 @@
-from fastapi import APIRouter, HTTPException
-from models.person import CustomerBase, CustomerID
-import data.customer as db
+from data.db.operations.customer_operation_db import (
+    create_customer_db, delete_customer_db, read_any_customer_db, search_customers_db,
+    update_customer_db)
+from models.customer import CustomerBase
+from routers.people_web import make_people_router
 
-router = APIRouter()
-
-
-@router.get("/", response_model=list[CustomerID])
-def list_customers():
-    return db.read_active_customers()
-
-
-@router.get("/history/all")
-def list_history():
-    return db.read_history()
-
-
-@router.get("/{customer_id}", response_model=CustomerID)
-def get_customer(customer_id: int):
-    customer = db.read_one_customer_by_id(customer_id)
-    if customer is None:
-        raise HTTPException(status_code=404, detail="Cliente no encontrado")
-    return customer
-
-
-@router.post("/", response_model=CustomerID, status_code=201)
-def create_customer(customer: CustomerBase):
-    return db.create_customer(customer)
-
-
-@router.put("/{customer_id}", response_model=CustomerID)
-def update_customer(customer_id: int, customer: CustomerBase):
-    updated = db.update_customer(customer_id, customer)
-    if updated is None:
-        raise HTTPException(status_code=404, detail="Cliente no encontrado")
-    return updated
-
-
-@router.delete("/{customer_id}", response_model=CustomerID)
-def delete_customer(customer_id: int):
-    customer = db.delete_customer(customer_id)
-    if customer is None:
-        raise HTTPException(status_code=404, detail="Cliente no encontrado")
-    return customer
+router = make_people_router(kind="customers", cfg=dict(
+    singular="customer", label="Cliente", plural="Clientes", icon="fa-users",
+    extra="address", extra_label="Dirección", schema=CustomerBase,
+    search=search_customers_db, get=read_any_customer_db, create=create_customer_db,
+    update=update_customer_db, delete=delete_customer_db))

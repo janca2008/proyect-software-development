@@ -1,44 +1,12 @@
-from fastapi import APIRouter, HTTPException
-from models.person import WorkerBase, WorkerID
-import data.worker as db
+from data.db.operations.worker_operation_db import (
+    create_worker_db, delete_worker_db, read_any_worker_db, search_workers_db,
+    update_worker_db)
+from models.worker import WorkerBase
+from routers.people_web import make_people_router
 
-router = APIRouter()
-
-
-@router.get("/", response_model=list[WorkerID])
-def list_workers():
-    return db.read_active_workers()
-
-
-@router.get("/history/all")
-def list_history():
-    return db.read_history()
-
-
-@router.get("/{worker_id}", response_model=WorkerID)
-def get_worker(worker_id: int):
-    worker = db.read_one_worker_by_id(worker_id)
-    if worker is None:
-        raise HTTPException(status_code=404, detail="Trabajador no encontrado")
-    return worker
-
-
-@router.post("/", response_model=WorkerID, status_code=201)
-def create_worker(worker: WorkerBase):
-    return db.create_worker(worker)
-
-
-@router.put("/{worker_id}", response_model=WorkerID)
-def update_worker(worker_id: int, worker: WorkerBase):
-    updated = db.update_worker(worker_id, worker)
-    if updated is None:
-        raise HTTPException(status_code=404, detail="Trabajador no encontrado")
-    return updated
-
-
-@router.delete("/{worker_id}", response_model=WorkerID)
-def delete_worker(worker_id: int):
-    worker = db.delete_worker(worker_id)
-    if worker is None:
-        raise HTTPException(status_code=404, detail="Trabajador no encontrado")
-    return worker
+router = make_people_router(kind="workers", cfg=dict(
+    singular="worker", label="Trabajador", plural="Trabajadores", icon="fa-id-badge",
+    extra="position", extra_label="Cargo", schema=WorkerBase,
+    search=search_workers_db, get=read_any_worker_db, create=create_worker_db,
+    update=update_worker_db, delete=delete_worker_db))
+    

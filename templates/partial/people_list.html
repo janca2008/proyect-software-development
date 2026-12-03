@@ -1,0 +1,40 @@
+<div class="level">
+  <div class="level-left"><h1 class="title"><span class="icon"><i class="fas {{ cfg.icon }}"></i></span> {{ cfg.plural }} ({{ items|length }})</h1></div>
+  <div class="level-right"><a href="/{{ kind }}/new" class="button is-primary"><span class="icon"><i class="fas fa-plus"></i></span><span>Nuevo {{ cfg.label|lower }}</span></a></div>
+</div>
+
+<form class="box" method="get" action="/{{ kind }}/">
+  <div class="field has-addons">
+    <div class="control is-expanded"><input class="input" name="q" value="{{ q }}" placeholder="Buscar por nombre, documento, correo, teléfono o {{ cfg.extra_label|lower }}"></div>
+    <div class="control"><div class="select"><select name="status">
+      <option value="active" {{ 'selected' if status == 'active' }}>Activos</option>
+      <option value="inactive" {{ 'selected' if status == 'inactive' }}>Inactivos</option>
+      <option value="all" {{ 'selected' if status == 'all' }}>Todos</option></select></div></div>
+    <div class="control"><button class="button is-dark"><span class="icon"><i class="fas fa-search"></i></span><span>Buscar</span></button></div>
+    <div class="control"><a class="button is-light" href="/{{ kind }}/" title="Limpiar"><i class="fas fa-xmark"></i></a></div>
+  </div>
+</form>
+
+<div class="box p-0 table-container">
+<table class="table is-fullwidth is-hoverable">
+  <thead><tr><th>#</th><th>Nombre</th><th>Documento</th><th>Contacto</th><th>{{ cfg.extra_label }}</th><th>Estado</th><th></th></tr></thead>
+  <tbody>
+  {% for p in items %}
+  <tr>
+    <td>{{ p.id }}</td>
+    <td><strong>{{ p.first_name }} {{ p.last_name }}</strong></td>
+    <td>{{ p.id_type.value }} {{ p.id_number }}</td>
+    <td>{{ p.email }}<br><small class="has-text-grey">{{ p.phone_number }}</small></td>
+    <td>{{ p[cfg.extra] }}</td>
+    <td><span class="tag {{ 'is-success is-light' if p.status.value == 'active' else 'is-light' }}">{{ 'Activo' if p.status.value == 'active' else 'Inactivo' }}</span></td>
+    <td class="has-text-right is-narrow">
+      <a class="button is-small is-link is-light" href="/{{ kind }}/{{ p.id }}/edit" title="Editar"><i class="fas fa-pen"></i></a>
+      {% if p.status.value == 'active' %}
+      <form class="is-inline" method="post" action="/{{ kind }}/{{ p.id }}/deactivate" onsubmit="return confirm('¿Desactivar a {{ p.first_name }} {{ p.last_name }}?')">
+        <button class="button is-small is-danger is-light" title="Desactivar"><i class="fas fa-ban"></i></button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="has-text-centered has-text-grey py-5">Sin resultados.</td></tr>{% endfor %}
+  </tbody>
+</table></div>

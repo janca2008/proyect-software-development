@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="title"><span class="icon"><i class="fas fa-clock-rotate-left"></i></span> Historial de desactivaciones</h1>
+<div class="box p-0 table-container"><table class="table is-fullwidth is-hoverable">
+  <thead><tr><th>Fecha</th><th>Tipo</th><th>ID</th><th>Nombre</th><th>Acción</th><th>Cambio de estado</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.date.replace('T', ' ') }}</td><td>{{ r.type }}</td><td>{{ r.ref }}</td><td>{{ r.name }}</td><td>{{ r.action }}</td>
+    <td><span class="tag is-success is-light">{{ r.old_status }}</span> <span class="icon is-small"><i class="fas fa-arrow-right"></i></span> <span class="tag is-light">{{ r.new_status }}</span></td></tr>
+  {% else %}<tr><td colspan="6" class="has-text-centered has-text-grey py-5">Aún no hay desactivaciones registradas.</td></tr>{% endfor %}
+  </tbody></table></div>
+{% endblock %}

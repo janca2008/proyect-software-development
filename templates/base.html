@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" class="theme-light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <title>{{ title }} | {{ app_name }}</title>
+</head>
+<body>
+
+{% include "partial/navbar.html" %}
+
+<main class="section pt-5">
+  <div class="container">
+    {% if request.query_params.get('ok') %}
+    <div class="notification is-success is-light">
+      <button class="delete" aria-label="Cerrar"></button>
+      <span class="icon"><i class="fas fa-circle-check"></i></span> {{ request.query_params.get('ok') }}
+    </div>
+    {% endif %}
+    {% block content %}
+    {% endblock %}
+  </div>
+</main>
+
+{% include "partial/footer.html" %}
+<script src="/static/js/navbar.js" defer></script>
+<script src="/static/js/forms.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

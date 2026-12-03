@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="title">Nueva venta</h1>
+{% if error %}<div class="notification is-danger is-light"><span class="icon"><i class="fas fa-triangle-exclamation"></i></span> {{ error }}</div>{% endif %}
+<form method="post" action="/sales/" data-validate novalidate>
+<div class="box"><div class="columns">
+  <div class="column field"><label class="label" for="customer_id">Cliente</label>
+    <div class="select is-fullwidth"><select id="customer_id" name="customer_id" required data-msg="Selecciona un cliente">
+      <option value="">Selecciona…</option>
+      {% for c in customers %}<option value="{{ c.id }}" {{ 'selected' if form.get('customer_id')|string == c.id|string }}>{{ c.first_name }} {{ c.last_name }}</option>{% endfor %}
+    </select></div><p class="help is-danger" data-help-for="customer_id" hidden></p></div>
+  <div class="column field"><label class="label" for="worker_id">Trabajador que atiende</label>
+    <div class="select is-fullwidth"><select id="worker_id" name="worker_id" required data-msg="Selecciona un trabajador">
+      <option value="">Selecciona…</option>
+      {% for w in workers %}<option value="{{ w.id }}" {{ 'selected' if form.get('worker_id')|string == w.id|string }}>{{ w.first_name }} {{ w.last_name }} · {{ w.position }}</option>{% endfor %}
+    </select></div><p class="help is-danger" data-help-for="worker_id" hidden></p></div>
+</div></div>
+
+<div class="box">
+  <div class="level"><h2 class="title is-6 mb-0">Productos</h2>
+    <button type="button" class="button is-small is-link is-light" id="addRow"><span class="icon"><i class="fas fa-plus"></i></span><span>Agregar producto</span></button></div>
+  <div id="rows">
+  {% for pid, qty in rows %}
+    <div class="columns is-mobile is-vcentered item-row mb-1">
+      <div class="column is-7-tablet is-12-mobile"><div class="select is-fullwidth"><select class="prod" name="product_id" required data-msg="Elige un producto">
+        <option value="">Selecciona un producto…</option>
+        {% for p in products %}<option value="{{ p.id }}" data-price="{{ p.finish_price }}" data-stock="{{ p.stock }}" {{ 'selected' if pid == p.id }}>{{ p.name }} — {{ p.finish_price|cop }} (stock {{ p.stock }})</option>{% endfor %}
+      </select></div></div>
+      <div class="column is-2"><input class="input qty" type="number" name="quantity" min="1" max="1000" value="{{ qty }}" required data-msg="Cantidad mínima 1" aria-label="Cantidad"></div>
+      <div class="column is-2 has-text-weight-semibold sub">$0</div>
+      <div class="column is-1 has-text-right"><button type="button" class="button is-small is-danger is-light rm" aria-label="Quitar"><i class="fas fa-trash"></i></button></div>
+    </div>
+  {% endfor %}
+  </div>
+  <p class="has-text-right is-size-5 mt-3">Total: <strong id="total">$0</strong></p>
+</div>
+<div class="buttons"><button class="button is-primary"><span class="icon"><i class="fas fa-check"></i></span><span>Registrar venta</span></button>
+  <a class="button is-light" href="/sales/">Cancelar</a></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+  const rows = document.getElementById('rows');
+  const fmt = v => '$' + Math.round(v).toLocaleString('es-CO');
+  function recalc() {
+    let total = 0;
+    rows.querySelectorAll('.item-row').forEach(r => {
+      const o = r.querySelector('.prod').selectedOptions[0];
+      const qty = r.querySelector('.qty'); const q = parseInt(qty.value) || 0;
+      const price = o && o.dataset.price ? +o.dataset.price : 0;
+      const stock = o && o.dataset.stock ? +o.dataset.stock : Infinity;
+      qty.setCustomValidity(q > stock ? 'stock' : '');
+      qty.dataset.msg = q > stock ? 'Solo hay ' + stock + ' en stock' : 'Cantidad mínima 1';
+      r.querySelector('.sub').textContent = fmt(price * q);
+      total += price * q;
+    });
+    document.getElementById('total').textContent = fmt(total);
+  }
+  rows.addEventListener('input', recalc);
+  rows.addEventListener('change', recalc);
+  rows.addEventListener('click', e => {
+    if (e.target.closest('.rm') && rows.children.length > 1) { e.target.closest('.item-row').remove(); recalc(); }
+  });
+  document.getElementById('addRow').addEventListener('click', () => {
+    const c = rows.firstElementChild.cloneNode(true);
+    c.querySelector('.prod').value = ''; c.querySelector('.qty').value = 1; rows.appendChild(c); recalc();
+  });
+  recalc();
+</script>
+{% endblock %}

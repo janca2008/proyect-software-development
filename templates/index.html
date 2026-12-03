@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="level">
+  <div class="level-left"><h1 class="title">Dashboard</h1></div>
+  <div class="level-right buttons">
+    <a href="/sales/new" class="button is-primary"><span class="icon"><i class="fas fa-cart-plus"></i></span><span>Nueva venta</span></a>
+    <a href="/products/new" class="button is-light"><span class="icon"><i class="fas fa-box"></i></span><span>Nuevo producto</span></a>
+  </div>
+</div>
+
+<div class="columns is-multiline">
+  {% for label, value, icon in [
+    ('Productos activos', d.kpis.products, 'fa-box'),
+    ('Clientes activos', d.kpis.customers, 'fa-users'),
+    ('Trabajadores activos', d.kpis.workers, 'fa-id-badge'),
+    ('Ventas realizadas', d.kpis.sales, 'fa-receipt'),
+    ('Ingresos totales', d.kpis.revenue|cop, 'fa-coins'),
+    ('Ticket promedio', d.kpis.avg_ticket|cop, 'fa-bag-shopping')] %}
+  <div class="column is-6-mobile is-4-tablet is-2-desktop">
+    <div class="box kpi">
+      <p class="heading">{{ label }}</p>
+      <p class="title is-4">{{ value }}</p>
+      <span class="icon has-text-primary"><i class="fas {{ icon }}"></i></span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="columns is-multiline">
+  <div class="column is-8"><div class="box"><h2 class="subtitle is-6">Ventas por día (últimos 30 días)</h2><div class="chart-box"><canvas id="cDay"></canvas></div></div></div>
+  <div class="column is-4"><div class="box"><h2 class="subtitle is-6">Productos por departamento</h2><div class="chart-box"><canvas id="cDept"></canvas></div></div></div>
+  <div class="column is-6"><div class="box"><h2 class="subtitle is-6">Top 5 productos más vendidos (unidades)</h2><div class="chart-box"><canvas id="cTop"></canvas></div></div></div>
+  <div class="column is-6"><div class="box"><h2 class="subtitle is-6">Ventas por trabajador (COP)</h2><div class="chart-box"><canvas id="cWorker"></canvas></div></div></div>
+  <div class="column is-12"><div class="box">
+    <h2 class="subtitle is-6"><span class="icon has-text-warning"><i class="fas fa-triangle-exclamation"></i></span> Productos con stock bajo (10 o menos)</h2>
+    {% if d.low_stock %}
+    <div class="table-container"><table class="table is-fullwidth is-narrow">
+      <thead><tr><th>Producto</th><th class="has-text-right">Stock</th><th></th></tr></thead>
+      <tbody>{% for p in d.low_stock %}
+      <tr><td>{{ p.name }}</td><td class="has-text-right"><span class="tag {{ 'is-danger' if p.stock <= 3 else 'is-warning' }}">{{ p.stock }}</span></td>
+        <td class="has-text-right"><a class="button is-small is-light" href="/products/{{ p.id }}/edit">Reabastecer</a></td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="has-text-grey">Todo el inventario tiene stock suficiente.</p>{% endif %}
+  </div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const D = {{ d|tojson }};
+  const DEPT = {{ DEPT_ES|tojson }};
+  const palette = ['#00a88f','#2563eb','#d97706','#7c3aed','#dc2626','#0891b2','#65a30d','#db2777'];
+  const cop = v => '$' + Number(v).toLocaleString('es-CO');
+  const labels = a => a.map(x => x.label), values = a => a.map(x => x.value);
+  const opts = {responsive: true, maintainAspectRatio: false};
+  new Chart('cDay', {type: 'line', data: {labels: labels(D.sales_per_day), datasets: [{label: 'Ventas (COP)', data: values(D.sales_per_day), borderColor: palette[0], backgroundColor: 'rgba(0,168,143,.12)', fill: true, tension: .3}]},
+    options: {...opts, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => cop(c.parsed.y)}}}, scales: {y: {ticks: {callback: cop}}}}});
+  new Chart('cDept', {type: 'doughnut', data: {labels: D.by_department.map(x => DEPT[x.label] || x.label), datasets: [{data: values(D.by_department), backgroundColor: palette}]},
+    options: {...opts, plugins: {legend: {position: 'bottom'}}}});
+  new Chart('cTop', {type: 'bar', data: {labels: labels(D.top_products), datasets: [{label: 'Unidades', data: values(D.top_products), backgroundColor: palette[1]}]},
+    options: {...opts, indexAxis: 'y', plugins: {legend: {display: false}}}});
+  new Chart('cWorker', {type: 'bar', data: {labels: labels(D.by_worker), datasets: [{label: 'COP', data: values(D.by_worker), backgroundColor: palette[2]}]},
+    options: {...opts, plugins: {legend: {display: false}, tooltip: {callbacks: {label: c => cop(c.parsed.y)}}}, scales: {y: {ticks: {callback: cop}}}}});
+</script>
+{% endblock %}

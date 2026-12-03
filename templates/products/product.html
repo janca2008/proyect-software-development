@@ -1,0 +1,32 @@
+{% macro product_card(p) -%}
+<div class="column is-3-desktop is-4-tablet is-6-mobile">
+  <div class="card product-card">
+    <div class="card-image">
+      <figure class="image is-4by3">
+        {% if p.image_url %}
+        <img src="{{ p.image_url }}" alt="{{ p.name }}" loading="lazy">
+        {% else %}
+        <div class="placeholder-img" style="height:100%"><i class="fas fa-box-open"></i></div>
+        {% endif %}
+      </figure>
+    </div>
+    <div class="card-content">
+      <p class="title is-6 mb-1"><a href="/products/{{ p.id }}">{{ p.name }}</a></p>
+      <p class="subtitle is-7 has-text-grey mb-2">{{ DEPT_ES[p.department.value] }} · {{ p.category }}</p>
+      <p class="is-size-5 has-text-weight-bold">{{ p.finish_price|cop }}</p>
+      <div class="tags mt-2">
+        <span class="tag {{ 'is-danger' if p.stock <= 3 else ('is-warning' if p.stock <= 10 else 'is-light') }}">Stock {{ p.stock }}</span>
+        {% if p.status.value != 'active' %}<span class="tag is-dark">Inactivo</span>{% endif %}
+      </div>
+    </div>
+    <footer class="card-footer">
+      <a class="card-footer-item" href="/products/{{ p.id }}">Ver</a>
+      <a class="card-footer-item" href="/products/{{ p.id }}/edit">Editar</a>
+      {% if p.status.value == 'active' %}
+      <form class="card-footer-item p-0" method="post" action="/products/{{ p.id }}/deactivate" onsubmit="return confirm('¿Desactivar «{{ p.name }}»?')">
+        <button class="button is-ghost has-text-danger p-0" style="text-decoration:none">Desactivar</button></form>
+      {% endif %}
+    </footer>
+  </div>
+</div>
+{%- endmacro %}
