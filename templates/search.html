@@ -1,10 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block content %}
+<h1 class="title">Resultados para «{{ q }}»</h1>
+{% set total = results.products|length + results.customers|length + results.workers|length %}
+{% if not q %}<div class="notification is-info is-light">Escribe algo en el buscador de la barra superior.</div>
+{% elif total == 0 %}<div class="notification is-warning is-light">No se encontró nada con «{{ q }}».</div>{% endif %}
 
-</body>
-</html>
+{% if results.products %}
+<h2 class="subtitle"><span class="icon"><i class="fas fa-box"></i></span> Productos ({{ results.products|length }})</h2>
+<div class="box p-0 mb-5">{% for p in results.products %}
+  <a class="is-flex is-justify-content-space-between p-3 {{ 'has-border-top' if not loop.first }}" href="/products/{{ p.id }}" style="border-top: {{ '0' if loop.first else '1px solid #eee' }}">
+    <span><strong>{{ p.name }}</strong> <span class="has-text-grey">· {{ p.category }}</span></span><span>{{ p.finish_price|cop }}</span></a>{% endfor %}</div>
+{% endif %}
+
+{% for key, title, icon in [('customers','Clientes','fa-users'),('workers','Trabajadores','fa-id-badge')] %}
+{% if results[key] %}
+<h2 class="subtitle"><span class="icon"><i class="fas {{ icon }}"></i></span> {{ title }} ({{ results[key]|length }})</h2>
+<div class="box p-0 mb-5">{% for p in results[key] %}
+  <a class="is-flex is-justify-content-space-between p-3" href="/{{ key }}/{{ p.id }}/edit" style="border-top: {{ '0' if loop.first else '1px solid #eee' }}">
+    <span><strong>{{ p.first_name }} {{ p.last_name }}</strong></span><span class="has-text-grey">{{ p.email }}</span></a>{% endfor %}</div>
+{% endif %}
+{% endfor %}
+{% endblock %}
