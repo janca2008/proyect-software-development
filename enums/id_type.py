@@ -1,8 +1,7 @@
-from enum import Enum, auto
+from enum import Enum
 
-
-class IdType(Enum):
-    CEDULA =auto()
-    PASAPORTE = auto()
-    NIT = auto()
-    Extranjeria = auto()
+class IdType(str, Enum):
+    CEDULA = "Cedula"
+    PASAPORTE = "Pasaporte"
+    NIT = "NIT"
+    EXTRANJERIA = "Extranjeria"
