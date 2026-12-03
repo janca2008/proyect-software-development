@@ -3,9 +3,13 @@ import os
 from dotenv import load_dotenv
 from sqlmodel import Session, SQLModel, create_engine
 
-load_dotenv()
+from pathlib import Path
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./dev.db")
+BASE_DIR = Path(__file__).resolve().parents[2]
+load_dotenv(BASE_DIR / ".env")
+
+# Sin DATABASE_URL se usa SQLite en la carpeta del proyecto (no depende de desde dónde se arranque)
+DATABASE_URL = (os.getenv("DATABASE_URL") or "").strip() or f"sqlite:///{(BASE_DIR / 'dev.db').as_posix()}"
 
 # Algunos proveedores entregan URLs cortas: se ajustan al driver instalado.
 if DATABASE_URL.startswith("mysql://"):

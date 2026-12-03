@@ -7,10 +7,13 @@ from fastapi import UploadFile
 
 from exceptions import BusinessError
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(BASE_DIR / ".env")
 
-STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local")
-IMAGES_DIR = Path(os.getenv("IMAGES_DIR", "images"))
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local").strip().lower()
+IMAGES_DIR = Path(os.getenv("IMAGES_DIR") or BASE_DIR / "images")
+if not IMAGES_DIR.is_absolute():
+    IMAGES_DIR = BASE_DIR / IMAGES_DIR
 IMAGES_URL = "/images"
 MAX_BYTES = 2 * 1024 * 1024  # 2 MB
 ALLOWED_FOLDERS = {"products"}
