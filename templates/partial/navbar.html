@@ -1,10 +1,47 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+<nav class="navbar is-white" role="navigation" aria-label="main navigation">
+  <div class="container">
+  <div class="navbar-brand">
+    <a class="navbar-item brand-mark" href="/">
+      <span class="icon mr-1"><i class="fas fa-store"></i></span> {{ app_name }}
+    </a>
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="navbarMain">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </a>
+  </div>
 
-</body>
-</html>
+  <div id="navbarMain" class="navbar-menu">
+    <div class="navbar-start">
+      {% for key, href, label, icon in [
+        ('home', '/', 'Dashboard', 'fa-chart-line'),
+        ('products', '/products/', 'Productos', 'fa-box'),
+        ('customers', '/customers/', 'Clientes', 'fa-users'),
+        ('workers', '/workers/', 'Trabajadores', 'fa-id-badge'),
+        ('sales', '/sales/', 'Ventas', 'fa-receipt'),
+        ('history', '/history', 'Historial', 'fa-clock-rotate-left')] %}
+      <a class="navbar-item {{ 'has-text-weight-bold has-text-primary' if active == key }}" href="{{ href }}">
+        <span class="icon is-small mr-1"><i class="fas {{ icon }}"></i></span> {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="navbar-end">
+      <div class="navbar-item">
+        <form action="/search" method="get" role="search">
+          <div class="field has-addons mb-0">
+            <div class="control">
+              <input class="input" type="search" name="q" placeholder="Buscar en todo…" minlength="2" required aria-label="Buscar">
+            </div>
+            <div class="control">
+              <button class="button is-primary" type="submit" aria-label="Buscar"><i class="fas fa-search"></i></button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="navbar-item">
+        <a class="button is-light" href="/docs" target="_blank"><span class="icon"><i class="fas fa-code"></i></span><span>API</span></a>
+      </div>
+    </div>
+  </div>
+  </div>
+</nav>

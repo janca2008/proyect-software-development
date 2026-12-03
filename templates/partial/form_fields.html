@@ -1,10 +1,28 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{# Campos Bulma con validación del navegador (forms.js) y mensajes de error del servidor #}
+{% macro input(name, label, form, errors, type='text', attrs='', hint='', icon='', col='') %}
+<div class="field {{ col }}">
+  <label class="label" for="{{ name }}">{{ label }}</label>
+  <div class="control {{ 'has-icons-left' if icon }}">
+    <input class="input {{ 'is-danger' if errors.get(name) }}" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+           value="{{ form.get(name, '') }}" data-msg="{{ hint }}" {{ attrs|safe }}>
+    {% if icon %}<span class="icon is-small is-left"><i class="fas {{ icon }}"></i></span>{% endif %}
+  </div>
+  <p class="help is-danger" data-help-for="{{ name }}" {{ 'hidden' if not errors.get(name) }}>{{ errors.get(name) }}</p>
+</div>
+{% endmacro %}
 
-</body>
-</html>
+{% macro select(name, label, options, current, errors, col='') %}
+<div class="field {{ col }}">
+  <label class="label" for="{{ name }}">{{ label }}</label>
+  <div class="control">
+    <div class="select is-fullwidth {{ 'is-danger' if errors.get(name) }}">
+      <select id="{{ name }}" name="{{ name }}" required data-msg="Selecciona una opción">
+        {% for value, text in options %}
+        <option value="{{ value }}" {{ 'selected' if value|string == current|string }}>{{ text }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <p class="help is-danger" data-help-for="{{ name }}" {{ 'hidden' if not errors.get(name) }}>{{ errors.get(name) }}</p>
+</div>
+{% endmacro %}
