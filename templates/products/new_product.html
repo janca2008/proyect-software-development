@@ -1,10 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
-
-</body>
-</html>
+{% extends "base.html" %}
+{% from "partial/form_fields.html" import input, select %}
+{% block content %}
+<h1 class="title">{{ ('Editar producto #' ~ item_id) if item_id else 'Nuevo producto' }}</h1>
+<div class="box">
+  {% if errors.get('__all__') %}<div class="notification is-danger is-light">{{ errors['__all__'] }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" action="{{ '/products/' ~ item_id ~ '/edit' if item_id else '/products/' }}" data-validate novalidate>
+    <div class="columns is-multiline">
+      {{ input('name', 'Nombre', form, errors, attrs='required minlength="2" maxlength="120"', hint='Mínimo 2 caracteres', icon='fa-tag', col='column is-6') }}
+      {{ input('category', 'Categoría', form, errors, attrs='required minlength="2" maxlength="60" placeholder="Ej: Arroz, Gaseosas, Detergente"', hint='Mínimo 2 caracteres', icon='fa-layer-group', col='column is-6') }}
+      {{ input('starting_price', 'Costo de compra (COP)', form, errors, type='number', attrs='required min="1" step="1"', hint='Número entero mayor que 0', icon='fa-dollar-sign', col='column is-3') }}
+      {{ input('finish_price', 'Precio de venta (COP)', form, errors, type='number', attrs='required min="1" step="1"', hint='Número entero mayor que 0', icon='fa-dollar-sign', col='column is-3') }}
+      {{ select('department', 'Departamento', DEPT_OPTIONS, form.get('department'), errors, col='column is-3') }}
+      {{ input('stock', 'Stock (unidades)', form, errors, type='number', attrs='required min="0" step="1"', hint='Número entero, 0 o más', icon='fa-boxes-stacked', col='column is-3') }}
+    </div>
+    <div class="field">
+      <label class="label" for="description">Descripción</label>
+      <div class="control"><textarea class="textarea {{ 'is-danger' if errors.get('description') }}" id="description" name="description" rows="3" required minlength="5" maxlength="1000" data-msg="Mínimo 5 caracteres">{{ form.get('description', '') }}</textarea></div>
+      <p class="help is-danger" data-help-for="description" {{ 'hidden' if not errors.get('description') }}>{{ errors.get('description') }}</p>
+    </div>
+    <div class="columns">
+      <div class="column is-6">{{ select('status', 'Estado', STATUS_OPTIONS, form.get('status'), errors) }}</div>
+      <div class="column is-6">
+        <label class="label">Imagen del producto <span class="has-text-weight-normal has-text-grey">(JPG, PNG o WEBP · máx. 2 MB)</span></label>
+        <div class="file has-name is-fullwidth">
+          <label class="file-label">
+            <input class="file-input" type="file" name="image" accept="image/png,image/jpeg,image/webp" data-image>
+            <span class="file-cta"><span class="file-icon"><i class="fas fa-upload"></i></span><span class="file-label">Elegir…</span></span>
+            <span class="file-name" id="file-name">{{ 'Mantener imagen actual' if form.get('image_url') else 'Ningún archivo' }}</span>
+          </label>
+        </div>
+        <p class="help is-danger" data-help-for="image" {{ 'hidden' if not errors.get('image') }}>{{ errors.get('image') }}</p>
+        <input type="hidden" name="image_url" value="{{ form.get('image_url') or '' }}">
+        {% if form.get('image_url') %}<figure class="image is-128x128 mt-2"><img src="{{ form.image_url }}" alt="Imagen actual" style="object-fit:cover;border-radius:8px"></figure>{% endif %}
+      </div>
+    </div>
+    <div class="field is-grouped mt-4">
+      <div class="control"><button class="button is-primary" type="submit"><span class="icon"><i class="fas fa-floppy-disk"></i></span><span>Guardar</span></button></div>
+      <div class="control"><a class="button is-light" href="/products/">Cancelar</a></div>
+    </div>
+  </form>
+</div>
+{% endblock %}
