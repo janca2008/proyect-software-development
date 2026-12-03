@@ -37,6 +37,8 @@ def make_people_router(*, kind: str, cfg: dict) -> APIRouter:
         try:
             data = cfg["schema"](**form)  # validación del backend
             saved = cfg["update"](item_id, data) if item_id else cfg["create"](data)
+            if saved is None:
+                return go(base, f"{cfg['label']} no encontrado")
             return go(base, f"{cfg['label']} «{saved.first_name} {saved.last_name}» guardado correctamente")
         except ValidationError as exc:
             errors = friendly_errors(exc)

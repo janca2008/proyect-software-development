@@ -8,6 +8,8 @@ from models.product import ProductID
 from models.sale import SaleBase, SaleID, SaleItemID, SaleItemOut, SaleView
 from models.worker import WorkerID
 
+MAX_SALE_TOTAL = 2_000_000_000  # límite de una columna INTEGER
+
 
 def _views(db, sales: list[SaleID]) -> list[SaleView]:
     if not sales:
@@ -62,6 +64,9 @@ def create_sale_db(data: SaleBase) -> SaleView:
             db.add(product)
             db.add(SaleItemID(sale_id=sale.id, product_id=pid, quantity=q, unit_price=product.finish_price))
             total += q * product.finish_price
+        if total > MAX_SALE_TOTAL:
+            db.rollback()
+            raise BusinessError("El total de la venta es demasiado alto; divídela en varias ventas", 400, "items")
         sale.total = total
         db.add(sale)
         db.commit()
@@ -97,8 +102,9 @@ def cancel_sale_db(sale_id: int) -> SaleView | None:
             raise BusinessError("La venta ya estaba anulada", 409)
         for it in db.exec(select(SaleItemID).where(SaleItemID.sale_id == sale_id)).all():
             product = db.get(ProductID, it.product_id, with_for_update=True)
-            product.stock += it.quantity  # devuelve el stock
-            db.add(product)
+            if product is not None:
+                product.stock += it.quantity  # devuelve el stock
+                db.add(product)
         sale.status = "cancelled"
         db.add(sale)
         db.commit()

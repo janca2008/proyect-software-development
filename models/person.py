@@ -35,6 +35,7 @@ class PersonBase(SQLModel):
     @field_validator("email")
     @classmethod
     def check_email(cls, v: str):
+        v = v.strip().lower()
         if not EMAIL_RE.match(v):
             raise ValueError("Escribe un correo válido, ej: nombre@correo.com")
         return v

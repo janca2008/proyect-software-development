@@ -83,7 +83,11 @@ class PeopleOperations:
             for key, value in data.model_dump().items():
                 setattr(row, key, value)
             db.add(row)
-            db.commit()
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+                raise BusinessError("Datos duplicados", 409)
             db.refresh(row)
             return row
 

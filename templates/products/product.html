@@ -23,7 +23,7 @@
       <a class="card-footer-item" href="/products/{{ p.id }}">Ver</a>
       <a class="card-footer-item" href="/products/{{ p.id }}/edit">Editar</a>
       {% if p.status.value == 'active' %}
-      <form class="card-footer-item p-0" method="post" action="/products/{{ p.id }}/deactivate" onsubmit="return confirm('¿Desactivar «{{ p.name }}»?')">
+      <form class="card-footer-item p-0" method="post" action="/products/{{ p.id }}/deactivate" onsubmit='return confirm({{ ("¿Desactivar «" ~ p.name ~ "»?")|tojson }})'>
         <button class="button is-ghost has-text-danger p-0" style="text-decoration:none">Desactivar</button></form>
       {% endif %}
     </footer>

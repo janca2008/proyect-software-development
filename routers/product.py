@@ -56,6 +56,8 @@ def _save(request: Request, item_id: int | None, form: dict, image: UploadFile |
         payload = {**form, "image_url": form.get("image_url") or None}
         product = ProductBase(**payload)  # validación del backend (Pydantic)
         saved = update_product_db(item_id, product) if item_id else create_product_db(product)
+        if saved is None:
+            return go("/products/", "Producto no encontrado")
         return go("/products/", f"Producto «{saved.name}» guardado correctamente")
     except ValidationError as exc:
         errors = friendly_errors(exc)

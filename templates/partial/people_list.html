@@ -30,7 +30,7 @@
     <td class="has-text-right is-narrow">
       <a class="button is-small is-link is-light" href="/{{ kind }}/{{ p.id }}/edit" title="Editar"><i class="fas fa-pen"></i></a>
       {% if p.status.value == 'active' %}
-      <form class="is-inline" method="post" action="/{{ kind }}/{{ p.id }}/deactivate" onsubmit="return confirm('¿Desactivar a {{ p.first_name }} {{ p.last_name }}?')">
+      <form class="is-inline" method="post" action="/{{ kind }}/{{ p.id }}/deactivate" onsubmit='return confirm({{ ("¿Desactivar a " ~ p.first_name ~ " " ~ p.last_name ~ "?")|tojson }})'>
         <button class="button is-small is-danger is-light" title="Desactivar"><i class="fas fa-ban"></i></button></form>
       {% endif %}
     </td>

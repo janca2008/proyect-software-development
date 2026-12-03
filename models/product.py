@@ -6,16 +6,19 @@ from sqlmodel import Field, SQLModel
 from enums.departments import Department
 from enums.status import Status
 
+MAX_PRICE = 1_000_000_000  # cabe en un INTEGER de MySQL/PostgreSQL
+MAX_STOCK = 1_000_000
+
 
 class ProductBase(SQLModel):
     name: str = Field(min_length=2, max_length=120)
-    starting_price: int = Field(gt=0)
-    finish_price: int = Field(gt=0)
+    starting_price: int = Field(gt=0, le=MAX_PRICE)
+    finish_price: int = Field(gt=0, le=MAX_PRICE)
     description: str = Field(min_length=5, max_length=1000)
     department: Department = Department.others
     category: str = Field(min_length=2, max_length=60)
     status: Status = Status.ACTIVE
-    stock: int = Field(default=0, ge=0)
+    stock: int = Field(default=0, ge=0, le=MAX_STOCK)
     image_url: Optional[str] = Field(default=None, max_length=500)
 
     @model_validator(mode="after")

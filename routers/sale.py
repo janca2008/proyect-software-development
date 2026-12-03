@@ -65,7 +65,8 @@ def sale_detail(request: Request, sale_id: int):
 @router.post("/{sale_id}/cancel")
 def cancel_sale(sale_id: int):
     try:
-        cancel_sale_db(sale_id)
+        if cancel_sale_db(sale_id) is None:
+            return go("/sales/", "Venta no encontrada")
         return go(f"/sales/{sale_id}", "Venta anulada; el stock fue devuelto")
     except BusinessError as exc:
         return go(f"/sales/{sale_id}", exc.message)

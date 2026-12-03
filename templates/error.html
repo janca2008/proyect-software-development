@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="box has-text-centered py-6">
+  <p class="is-size-1 has-text-grey-light"><i class="fas fa-triangle-exclamation"></i></p>
+  <h1 class="title">Error {{ status }}</h1>
+  <p class="subtitle is-6">{{ message }}</p>
+  <div class="buttons is-centered">
+    <a class="button is-light" href="javascript:history.back()">Volver</a>
+    <a class="button is-primary" href="/">Ir al inicio</a>
+  </div>
+</div>
+{% endblock %}
