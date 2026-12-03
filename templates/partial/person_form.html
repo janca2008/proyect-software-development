@@ -1,0 +1,21 @@
+{% from "partial/form_fields.html" import input, select %}
+<h1 class="title">{{ ('Editar ' ~ cfg.label|lower ~ ' #' ~ item_id) if item_id else ('Nuevo ' ~ cfg.label|lower) }}</h1>
+<div class="box">
+  {% if errors.get('__all__') %}<div class="notification is-danger is-light">{{ errors['__all__'] }}</div>{% endif %}
+  <form method="post" action="{{ '/' ~ kind ~ '/' ~ item_id ~ '/edit' if item_id else '/' ~ kind ~ '/' }}" data-validate novalidate>
+    <div class="columns is-multiline">
+      {{ input('first_name', 'Nombres', form, errors, attrs='required minlength="2" maxlength="60"', hint='Mínimo 2 caracteres', icon='fa-user', col='column is-6') }}
+      {{ input('last_name', 'Apellidos', form, errors, attrs='required minlength="2" maxlength="60"', hint='Mínimo 2 caracteres', icon='fa-user', col='column is-6') }}
+      {{ select('id_type', 'Tipo de documento', ID_OPTIONS, form.get('id_type'), errors, col='column is-4') }}
+      {{ input('id_number', 'Número de documento', form, errors, attrs='required pattern="[A-Za-z0-9\\-]{5,20}" maxlength="20"', hint='Entre 5 y 20 caracteres (letras, números o guion)', icon='fa-id-card', col='column is-4') }}
+      {{ input('phone_number', 'Teléfono', form, errors, type='tel', attrs='required pattern="\\+?\\d{7,15}" placeholder="3001234567"', hint='Solo dígitos (7 a 15); puede empezar con +', icon='fa-phone', col='column is-4') }}
+      {{ input('email', 'Correo electrónico', form, errors, type='email', attrs='required maxlength="120"', hint='Escribe un correo válido, ej: nombre@correo.com', icon='fa-envelope', col='column is-6') }}
+      {{ input(cfg.extra, cfg.extra_label, form, errors, attrs='required minlength="3" maxlength="160"', hint='Mínimo 3 caracteres', icon='fa-location-dot' if cfg.extra == 'address' else 'fa-briefcase', col='column is-6') }}
+      {{ select('status', 'Estado', STATUS_OPTIONS, form.get('status'), errors, col='column is-6') }}
+    </div>
+    <div class="field is-grouped">
+      <div class="control"><button class="button is-primary" type="submit"><span class="icon"><i class="fas fa-floppy-disk"></i></span><span>Guardar</span></button></div>
+      <div class="control"><a class="button is-light" href="/{{ kind }}/">Cancelar</a></div>
+    </div>
+  </form>
+</div>
